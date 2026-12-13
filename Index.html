@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    :root{--bg:#090909;--panel:#151311;--gold:#d8bd83;--muted:#b7aa91;--line:#493d2a}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#292116 0,#090909 55%);color:#f5f0e6;font-family:Georgia,'Times New Roman',serif}
+    .wrap{max-width:920px;margin:auto;padding:34px 18px 60px}.brand{letter-spacing:4px;color:var(--gold);font:12px Arial,sans-serif;text-align:center}
+    h1{text-align:center;font-weight:400;letter-spacing:2px;font-size:clamp(30px,7vw,48px);margin:24px 0 12px}
+    .intro{text-align:center;color:#d3c8b4;line-height:1.7;max-width:600px;margin:0 auto 32px;font-size:16px}
+    .note{text-align:center;color:var(--muted);font:12px Arial,sans-serif;margin:0 0 22px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+    .card{border:1px solid var(--line);background:linear-gradient(145deg,#1c1914,#100f0d);border-radius:14px;overflow:hidden;cursor:pointer;transition:.2s}
+    .card.selected{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),0 10px 35px #000}
+    .visual{height:155px;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,#51432c 0,#211b12 43%,#12100d 75%)}
+    .ring{width:90px;height:90px;border:8px solid #d5b66f;border-radius:50%;transform:rotate(-22deg);box-shadow:inset 0 0 0 3px #6f562d,0 7px 18px #000;position:relative}
+    .ring:before{content:'';position:absolute;width:22px;height:22px;background:linear-gradient(135deg,#fff8db,#b9c4c9 55%,#fff);border:2px solid #d8c58d;transform:rotate(45deg);top:-18px;left:26px;border-radius:4px;box-shadow:0 0 14px #fff7d2}
+    .details{padding:15px}.model{color:var(--gold);font:11px Arial,sans-serif;letter-spacing:2px}.desc{margin-top:7px;font-size:18px}
+    .pick{margin-top:12px;color:#c9bda7;font:12px Arial,sans-serif}.card.selected .pick{color:var(--gold)}
+    .form{margin:30px auto 0;max-width:500px;border:1px solid var(--line);border-radius:14px;padding:20px;background:#100f0ddd}
+    label{display:block;color:var(--muted);font:12px Arial,sans-serif;margin-bottom:8px}
+    input{width:100%;padding:13px;border-radius:8px;border:1px solid #51452f;background:#090909;color:#fff;font-size:16px}
+    button{width:100%;margin-top:16px;padding:14px;border:0;border-radius:8px;background:linear-gradient(100deg,#b99758,#ead7a6);color:#17120a;font-weight:bold;font-size:14px;letter-spacing:1px}
+    button:disabled{opacity:.5}.status{text-align:center;min-height:24px;color:var(--gold);font:13px Arial,sans-serif;margin-top:12px}
+    footer{text-align:center;color:#766c5b;font:11px Arial,sans-serif;margin-top:34px;letter-spacing:1px}
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <div class="brand">OUR WEDDING JEWELRY</div>
+    <h1>A Little Collection</h1>
+    <p class="intro">Setiap detail punya cerita. Lihat koleksi kecil ini dan pilih desain yang paling kamu sukai.</p>
+    <p class="note">Pilih 1 sampai 3 desain favorit.</p>
+    <section class="grid" id="gallery">
+      <article class="card" data-name="Classic Solitaire"><div class="visual"><div class="ring"></div></div><div class="details"><div class="model">DESIGN 01</div><div class="desc">Classic Solitaire</div><div class="pick">Ketuk untuk memilih</div></div></article>
+      <article class="card" data-name="Vintage Halo"><div class="visual"><div class="ring" style="width:82px;height:82px;border-width:10px"></div></div><div class="details"><div class="model">DESIGN 02</div><div class="desc">Vintage Halo</div><div class="pick">Ketuk untuk memilih</div></div></article>
+      <article class="card" data-name="Modern Minimal"><div class="visual"><div class="ring" style="width:98px;height:76px;border-width:6px"></div></div><div class="details"><div class="model">DESIGN 03</div><div class="desc">Modern Minimal</div><div class="pick">Ketuk untuk memilih</div></div></article>
+      <article class="card" data-name="Three Stone"><div class="visual"><div class="ring"></div></div><div class="details"><div class="model">DESIGN 04</div><div class="desc">Three Stone</div><div class="pick">Ketuk untuk memilih</div></div></article>
+      <article class="card" data-name="Elegant Pavé"><div class="visual"><div class="ring" style="border-style:dotted"></div></div><div class="details"><div class="model">DESIGN 05</div><div class="desc">Elegant Pavé</div><div class="pick">Ketuk untuk memilih</div></div></article>
+      <article class="card" data-name="Timeless Oval"><div class="visual"><div class="ring" style="width:78px;height:100px"></div></div><div class="details"><div class="model">DESIGN 06</div><div class="desc">Timeless Oval</div><div class="pick">Ketuk untuk memilih</div></div></article>
+    </section>
+    <section class="form">
+      <label for="name">Nama atau panggilan (opsional)</label>
+      <input id="name" maxlength="60" placeholder="Tulis nama atau panggilan">
+      <button id="send" onclick="submitChoices()">KIRIM PILIHAN</button>
+      <div class="status" id="status" aria-live="polite"></div>
+    </section>
+    <footer>MADE WITH CARE · A COLLECTION TO REMEMBER</footer>
+  </main>
+<script>
+  const selected = new Set();
+  document.querySelectorAll('.card').forEach(card => card.addEventListener('click', () => {
+    const name = card.dataset.name;
+    if (selected.has(name)) { selected.delete(name); card.classList.remove('selected'); card.querySelector('.pick').textContent='Ketuk untuk memilih'; }
+    else if (selected.size < 3) { selected.add(name); card.classList.add('selected'); card.querySelector('.pick').textContent='✓ Dipilih'; }
+    else { document.getElementById('status').textContent='Maksimal 3 desain. Hapus satu pilihan untuk mengganti.'; }
+    if (selected.size <= 3 && selected.size > 0) document.getElementById('status').textContent=selected.size+' desain dipilih.';
+  }));
+  function submitChoices(){
+    const status=document.getElementById('status'), btn=document.getElementById('send');
+    if(!selected.size){status.textContent='Pilih minimal satu desain terlebih dahulu.';return;}
+    btn.disabled=true;status.textContent='Mengirim pilihan...';
+    google.script.run.withSuccessHandler(r=>{status.textContent=r.message;btn.disabled=false;selected.clear();document.querySelectorAll('.card').forEach(c=>{c.classList.remove('selected');c.querySelector('.pick').textContent='Ketuk untuk memilih';});document.getElementById('name').value='';})
+      .withFailureHandler(e=>{status.textContent=e.message||'Gagal mengirim. Coba lagi.';btn.disabled=false;})
+      .saveChoices({name:document.getElementById('name').value,choices:Array.from(selected)});
+  }
+</script>
+</body>
+</html>
